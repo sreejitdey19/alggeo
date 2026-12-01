@@ -1323,7 +1323,7 @@ function activateTab(id, moveFocus = false) {
   tabSections.forEach(section => { section.hidden = section.id !== id; });
   history.replaceState(null, "", `#${id}`);
   redrawVisibleTab(id);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+
 }
 
 tabButtons.forEach((button, index) => {
