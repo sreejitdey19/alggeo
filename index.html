@@ -174,13 +174,32 @@
       <h2>2. From a lattice to a curve</h2>
       <span class="sec-ref">§10, Theorem 10.2</span>
     </div>
+     <p>Enter a short Weierstrass curve $E:y^2=x^3+Ax+B$. The controls in this tab are independent of the Group Law tab. The program finds a period ratio $\tau$ with the same $j$-invariant, then determines the lattice scale so that $g_2(\Lambda)=-4A$ and $g_3(\Lambda)=-4B$. The phase portrait is drawn in the normalised coordinate $\zeta=z/\omega_1$.</p>
     <p> We saw in the notes that every elliptic curve on $\mathbb{C}$ is actually a torus! This is given through a quotient of the complex plane with a lattice $\Lambda = \mathbb{Z} + \mathbb{Z}\tau$. Now from points on the lattice we can construct the Weierstrass elliptic function $\wp(z; \Lambda)$. This function is doubly periodic with double poles on $\Lambda$. </p>
          
      <p>Thus, we get a beautiful connection! The map $z \mapsto (\wp(z), \wp'(z))$ identifies the complex torus $\mathbb{C}/\Lambda$ with the elliptic curve $y^2 = 4x^3 - g_2 x - g_3$. Here, in the graph hue indicates the argument of $\wp(z)$ and contour bands mark $\log_2|\wp(z)|$.</p>
 
-    <div class="deck">
-      <div class="deck-row">
-        <label class="ctrl">$\operatorname{Re}\tau$ <b id="v2a"></b> <input type="range" id="s2a" min="-100" max="100" value="0"></label>
+<div class="deck">
+  <div class="deck-row">
+    <label class="ctrl">$A$
+      <input type="number" id="in2A" value="-1" step="0.1">
+    </label>
+
+    <label class="ctrl">$B$
+      <input type="number" id="in2B" value="0" step="0.1">
+    </label>
+
+    <button type="button" class="primary" id="b2Curve">
+      Compute lattice
+    </button>
+
+    <span class="note" id="status2" style="margin:0;padding:0;border:0">
+      Curve: y² = x³ − x
+    </span>
+  </div>
+
+  <div class="deck-row">
+    <label class="ctrl">$\operatorname{Re}\tau$ <b id="v2a"></b> <input type="range" id="s2a" min="-100" max="100" value="0"></label>
         <label class="ctrl">$\operatorname{Im}\tau$ <b id="v2b"></b> <input type="range" id="s2b" min="50" max="250" value="100"></label>
         <span id="bar2" style="display:inline-flex;gap:6px">
           <button type="button" data-t="0,1">$\tau = i$</button>
