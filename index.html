@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elliptic Curves & Modular Forms — Interactive Figures</title>
+<title>Elliptic Curves & Modular Forms - An Interactive Visualisation </title>
 <link rel="stylesheet" href="style.css">
 
 <!-- ===== Math rendering (KaTeX) =====
@@ -101,10 +101,10 @@
 <body>
 
 <header class="masthead">
-  <div class="kicker">Interactive Companion &middot; Part III (§9–§11)</div>
+  <div class="kicker">Interactive Visualisation &middot; based on Part III (§9–§11) of my notes as part of the Twoples final project</div>
   <h1>Elliptic curves and modular forms</h1>
-  <p class="lead">Geometric group laws, complex tori, modular symmetries, and point counts over finite fields.</p>
-  <p class="intro-note">Every figure below runs live in your browser. Drag points directly on the canvases, enter exact coordinates, or adjust parameters to see how algebraic invariants ($j$, $\Delta$, $a_p$) respond. Throughout, $\rho = e^{2\pi i/3}$ and $\mathcal{F} = \{|\operatorname{Re}\tau| \le \tfrac{1}{2},\, |\tau| \ge 1\}$ denotes the standard fundamental domain for $\mathrm{SL}_2(\mathbb{Z})$ acting on $\mathbb{H}$.</p>
+  <p class="lead"> We will be visualising geometric group laws in elliptic curves, the complex tori as mentioned in the notes, modular symmetries, and point counts over finite fields.</p>
+  <p class="intro-note"> You can play around and adjust parameters to see how algebraic invariants ($j$, $\Delta$, $a_p$) change. Throughout, $\rho = e^{2\pi i/3}$ and $\mathcal{F} = \{|\operatorname{Re}\tau| \le \tfrac{1}{2},\, |\tau| \ge 1\}$ denotes the standard fundamental domain for $\mathrm{SL}_2(\mathbb{Z})$ acting on $\mathbb{H}$.</p>
 </header>
 
 <nav class="toc tab-nav" aria-label="Interactive topics">
@@ -125,7 +125,7 @@
       <h2>1. The group law on a real curve</h2>
       <span class="sec-ref">§9.1 – §9.4</span>
     </div>
-    <p>For $E : y^2 = x^3 + Ax + B$ with discriminant $\Delta = -16(4A^3 + 27B^2) \neq 0$, the line through $P$ and $Q$ (the tangent line when $P = Q$) intersects $E$ at a third point $R$. Reflecting $R$ across the $x$-axis gives $P + Q$, with the point at infinity $\mathcal{O}$ serving as the identity. Scaling $(x, y) \mapsto (u^2x, u^3y)$ yields an isomorphic curve over $\mathbb{R}$ with identical $j(E)$.</p>
+    <p> Here we have an elliptic curve in reduced Weirstrass form $E : y^2 = x^3 + Ax + B$ with discriminant $\Delta = -16(4A^3 + 27B^2) \neq 0$. We want to show the group operation of addition on the elliptic curve with two points $P$ and $Q$. The line through $P$ and $Q$ (the tangent line when $P = Q$) intersects the curve $E$ at a third point $R$ by Bezouts Theorem. Reflecting $R$ across the $x$-axis gives $P + Q$, with the point at infinity $\mathcal{O}$ serving as the identity. We note that scaling $(x, y) \mapsto (u^2x, u^3y)$ yields an isomorphic curve over $\mathbb{R}$ with identical $j(E)$.</p>
 
     <div class="deck">
       <div class="deck-row">
@@ -162,7 +162,7 @@
     <div class="split">
       <figure>
         <canvas id="c1" role="img" aria-label="Real elliptic curve with chord and tangent construction"></canvas>
-        <figcaption>Figure 1. Chord-and-tangent addition on $y^2 = x^3 + Ax + B$. Drag $P$ or $Q$ along the curve, or enter $x$-coordinates above.</figcaption>
+        <figcaption>Figure 1. Addition on $y^2 = x^3 + Ax + B$.</figcaption>
       </figure>
       <div class="readout" id="o1"></div>
     </div>
@@ -331,7 +331,7 @@
   </section>
 
   <footer class="colophon">
-    Computed client-side in double precision: $q$-series truncated at 14 terms ($\operatorname{Im}\tau \ge \tfrac{1}{2}$), lattice sums over $|m|,|n| \le 100$, and direct point enumeration over $\mathbb{F}_p$ and $\mathbb{F}_{p^2}$. In Figure 6, $y^2 + y = x^3 - x^2$ (conductor 11) is transformed to the short Weierstrass model $y^2 = x^3 - 432x + 8208$ ($u = 3$), excluding primes $2, 3, 11$.
+    Sreejit Dey
   </footer>
 </main>
 
