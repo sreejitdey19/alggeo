@@ -308,7 +308,33 @@
       <span class="sec-ref">§9.4, Theorem 11.3</span>
     </div>
     <p>In the notes, we talked about the $j$-invariant which can help us classify elliptic curves upto isomorphism, and is also invariant under the group action. Thus, the $j$-invariant gives us a bijection $j : \mathrm{SL}_2(\mathbb{Z})\backslash\mathbb{H} \xrightarrow{\sim} \mathbb{C}$. This graph plots the $j$-invariant for different elliptic curves and how it behaves in the upper half plane. We note that real elliptic curves have $j \in \mathbb{R}$, placing $\tau$ along the boundary of $\mathcal{F}$.</p>
+    <p> The \(j\)-invariant can be understood in two seemingly different ways. From the perspective of modular forms, it is defined as a ratio of Eisenstein series:
 
+\[
+j(\tau)=1728\frac{E_4(\tau)^3}{E_4(\tau)^3-E_6(\tau)^2}.
+\]
+
+From the perspective of elliptic curves, for a curve in Weierstrass form
+
+\[
+E:y^2=x^3+Ax+B,
+\]
+
+it is given by
+
+\[
+j(E)=1728\frac{4A^3}{4A^3+27B^2}.
+\]
+
+These are not two different invariants. They are two descriptions of the same mathematical object. Every complex elliptic curve can be represented as a complex torus \(\mathbb C/\Lambda\), where the lattice \(\Lambda\) determines a point \(\tau\) in the upper half-plane. The Weierstrass parametrisation connects this lattice to the coefficients of the elliptic curve, while the Eisenstein series encode the corresponding lattice invariants.
+
+Consequently, the two expressions agree:
+
+\[
+\boxed{j(E_\tau)=j(\tau).}
+\]
+
+The \(j\)-invariant therefore provides a beautiful bridge between the geometry of elliptic curves and the theory of modular forms!</p>
     <div class="deck">
       <div class="deck-row">
         <span class="ctrl">Real curve $y^2 = x^3 + Ax + B$:</span>
