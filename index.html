@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elliptic Curves & Modular Forms — Interactive Figures</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- ===== Math rendering (KaTeX) =====
+     Loads KaTeX from a CDN (cdnjs first, jsDelivr as fallback), typesets every $...$ in the
+     page, and re-typesets text that the page's own JavaScript writes later (readouts, notes).
+     Needs an internet connection the first time; until KaTeX loads you see the raw TeX. -->
+
+<script>
+(function () {
+  var V = "0.16.9";
+  var BASES = [
+    "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/" + V + "/",
+    "https://cdn.jsdelivr.net/npm/katex@" + V + "/dist/"
+  ];
+  var OPTS = {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "\\[", right: "\\]", display: true },
+      { left: "\\(", right: "\\)", display: false },
+      { left: "$", right: "$", display: false }
+    ],
+    throwOnError: false,
+    ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option", "canvas"]
+  };
+
+  function addCss(href) {
+    var l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = href;
+    (document.head || document.documentElement).appendChild(l);
+  }
+  function addJs(src, ok, fail) {
+    var s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = fail;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function loadFrom(i) {
+    if (i >= BASES.length) {
+      if (window.console) console.warn("KaTeX could not be loaded; showing raw TeX.");
+      return;
+    }
+    var b = BASES[i];
+    addCss(b + "katex.min.css");
+    addJs(b + "katex.min.js", function () {
+      addJs(b + "contrib/auto-render.min.js", start, function () { loadFrom(i + 1); });
+    }, function () { loadFrom(i + 1); });
+  }
+
+  var queue = new Set(), scheduled = false, observer = null, busy = false;
+
+  function renderIn(el) {
+    if (!el || !el.isConnected) return;
+    try { window.renderMathInElement(el, OPTS); } catch (e) { if (window.console) console.warn(e); }
+  }
+  function flush() {
+    scheduled = false;
+    busy = true;
+    if (observer) observer.disconnect();
+    queue.forEach(renderIn);
+    queue.clear();
+    busy = false;
+    if (observer) observe();
+  }
+  function schedule(el) {
+    queue.add(el);
+    if (!scheduled) { scheduled = true; requestAnimationFrame(flush); }
+  }
+  function observe() {
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  function start() {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", start, { once: true });
+      return;
+    }
+    renderIn(document.body);               /* everything already on the page */
+    observer = new MutationObserver(function (muts) {
+      if (busy) return;
+      muts.forEach(function (m) {
+        var el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        if (!el || el.closest(".katex")) return;                     /* ignore KaTeX's own DOM */
+        if ((el.textContent || "").indexOf("$") !== -1) schedule(el); /* only text that still holds raw TeX */
+      });
+    });
+    observe();
+    /* the page's scripts may have filled readouts before KaTeX arrived */
+    document.querySelectorAll("[id]").forEach(function (el) {
+      if (!el.closest(".katex") && el.children.length < 40 && (el.textContent || "").indexOf("$") !== -1) schedule(el);
+    });
+  }
+
+  loadFrom(0);
+})();
+</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="kicker">Interactive Companion &middot; Part III (§9–§11)</div>
+  <h1>Elliptic curves and modular forms</h1>
+  <p class="lead">Geometric group laws, complex tori, modular symmetries, and point counts over finite fields.</p>
+  <p class="intro-note">Every figure below runs live in your browser. Drag points directly on the canvases, enter exact coordinates, or adjust parameters to see how algebraic invariants ($j$, $\Delta$, $a_p$) respond. Throughout, $\rho = e^{2\pi i/3}$ and $\mathcal{F} = \{|\operatorname{Re}\tau| \le \tfrac{1}{2},\, |\tau| \ge 1\}$ denotes the standard fundamental domain for $\mathrm{SL}_2(\mathbb{Z})$ acting on $\mathbb{H}$.</p>
+</header>
+
+<nav class="toc" aria-label="Figures">
+  <ul>
+    <li><a href="#sec1">1. Group Law</a></li>
+    <li><a href="#sec2">2. Lattice &amp; $\wp(z)$</a></li>
+    <li><a href="#sec3">3. $\mathrm{SL}_2(\mathbb{Z})$ Action</a></li>
+    <li><a href="#sec4">4. Modular Forms</a></li>
+    <li><a href="#sec5">5. The $j$-Invariant</a></li>
+    <li><a href="#sec6">6. Modularity &amp; $a_p$</a></li>
+  </ul>
+</nav>
+
+<main>
+  <!-- ==================== SECTION 1 ==================== -->
+  <section class="fig-sec" id="sec1">
+    <div class="sec-head">
+      <h2>1. The group law on a real curve</h2>
+      <span class="sec-ref">§9.1 – §9.4</span>
+    </div>
+    <p>For $E : y^2 = x^3 + Ax + B$ with discriminant $\Delta = -16(4A^3 + 27B^2) \neq 0$, the line through $P$ and $Q$ (the tangent line when $P = Q$) intersects $E$ at a third point $R$. Reflecting $R$ across the $x$-axis gives $P + Q$, with the point at infinity $\mathcal{O}$ serving as the identity. Scaling $(x, y) \mapsto (u^2x, u^3y)$ yields an isomorphic curve over $\mathbb{R}$ with identical $j(E)$.</p>
+
+    <div class="deck">
+      <div class="deck-row">
+        <label class="ctrl">Curve <select id="p1"></select></label>
+        <label class="ctrl">$A$ <b id="v1A"></b> <input type="range" id="s1A" min="-50" max="50" value="-10"></label>
+        <label class="ctrl">$B$ <b id="v1B"></b> <input type="range" id="s1B" min="-50" max="50" value="0"></label>
+        <label class="ctrl">$u$ <b id="v1U"></b> <input type="range" id="s1U" min="50" max="150" value="100"></label>
+      </div>
+      <div class="deck-row">
+        <div class="pt-box">
+          <span class="pt-dot" style="background:var(--blue)"></span>
+          <strong>$P$</strong>
+          <label class="ctrl">$x$ <input type="number" id="in1Px" step="0.1"></label>
+          <span class="seg" id="sg1P">
+            <button type="button" data-s="1">$+y$</button>
+            <button type="button" data-s="-1">$-y$</button>
+          </span>
+        </div>
+        <div class="pt-box">
+          <span class="pt-dot" style="background:var(--teal)"></span>
+          <strong>$Q$</strong>
+          <label class="ctrl">$x$ <input type="number" id="in1Qx" step="0.1"></label>
+          <span class="seg" id="sg1Q">
+            <button type="button" data-s="1">$+y$</button>
+            <button type="button" data-s="-1">$-y$</button>
+          </span>
+        </div>
+        <button type="button" id="b1Q">Double ($Q = P$)</button>
+        <button type="button" id="b1N">Invert ($Q = -P$)</button>
+        <button type="button" class="primary" id="b1Step" title="Replace P with P + Q to compute 2P, 3P, ...">$P \leftarrow P + Q$</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <figure>
+        <canvas id="c1" role="img" aria-label="Real elliptic curve with chord and tangent construction"></canvas>
+        <figcaption>Figure 1. Chord-and-tangent addition on $y^2 = x^3 + Ax + B$. Drag $P$ or $Q$ along the curve, or enter $x$-coordinates above.</figcaption>
+      </figure>
+      <div class="readout" id="o1"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section class="fig-sec" id="sec2">
+    <div class="sec-head">
+      <h2>2. From a lattice to a curve</h2>
+      <span class="sec-ref">§10, Theorem 10.2</span>
+    </div>
+    <p>Given a lattice $\Lambda = \mathbb{Z} + \mathbb{Z}\tau$, the Weierstrass elliptic function $\wp(z; \Lambda)$ is doubly periodic with double poles on $\Lambda$. The map $z \mapsto (\wp(z), \wp'(z))$ identifies the complex torus $\mathbb{C}/\Lambda$ with the elliptic curve $y^2 = 4x^3 - g_2 x - g_3$. Hue indicates the argument of $\wp(z)$ and contour bands mark $\log_2|\wp(z)|$.</p>
+
+    <div class="deck">
+      <div class="deck-row">
+        <label class="ctrl">$\operatorname{Re}\tau$ <b id="v2a"></b> <input type="range" id="s2a" min="-100" max="100" value="0"></label>
+        <label class="ctrl">$\operatorname{Im}\tau$ <b id="v2b"></b> <input type="range" id="s2b" min="50" max="250" value="100"></label>
+        <span id="bar2" style="display:inline-flex;gap:6px">
+          <button type="button" data-t="0,1">$\tau = i$</button>
+          <button type="button" data-t="-0.5,0.8660254037844386">$\tau = \rho$</button>
+          <button type="button" data-t="0,2">$\tau = 2i$</button>
+        </span>
+      </div>
+    </div>
+
+    <figure>
+      <canvas id="c2" role="img" aria-label="Weierstrass p function on the complex plane"></canvas>
+      <figcaption>Figure 2a. Phase portrait of $\wp(z; \mathbb{Z} + \mathbb{Z}\tau)$. Black dots mark $\Lambda$; click or drag anywhere to move $z$.</figcaption>
+    </figure>
+
+    <div class="split-even">
+      <figure>
+        <canvas id="c2t" role="img" aria-label="Fundamental parallelogram with opposite sides identified"></canvas>
+        <figcaption>Figure 2b. Quotient torus $\mathbb{C}/\Lambda$ with opposite edges glued and $z$ reduced modulo $\Lambda$.</figcaption>
+      </figure>
+      <div class="readout" id="o2"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section class="fig-sec" id="sec3">
+    <div class="sec-head">
+      <h2>3. Changing the lattice basis</h2>
+      <span class="sec-ref">§10.1, Example 10.3</span>
+    </div>
+    <p>Matrices $\gamma = \bigl(\begin{smallmatrix}a & b \\ c & d\end{smallmatrix}\bigr) \in \mathrm{SL}_2(\mathbb{Z})$ change the basis of a lattice without changing the lattice itself, acting on $\tau \in \mathbb{H}$ via $\gamma\tau = \frac{a\tau+b}{c\tau+d}$. Every $\mathrm{SL}_2(\mathbb{Z})$-orbit intersects the fundamental domain $\mathcal{F}$ via alternating translations $T: z \mapsto z+1$ and inversions $S: z \mapsto -1/z$.</p>
+
+    <div class="deck">
+      <div class="deck-row">
+        <button type="button" id="b3S">$S : z \mapsto -1/z$</button>
+        <button type="button" id="b3T">$T : z \mapsto z + 1$</button>
+        <button type="button" id="b3Ti">$T^{-1}$</button>
+        <button type="button" class="primary" id="b3A">Reduce into $\mathcal{F}$</button>
+        <button type="button" id="b3R">Reset</button>
+        <button type="button" id="b3E">Ex. 10.3 ($z_0 = 2i$)</button>
+      </div>
+      <div class="deck-row">
+        <label class="ctrl"><input type="checkbox" id="k3t" checked> Show $\gamma\mathcal{F}$ tiles</label>
+        <label class="ctrl"><input type="checkbox" id="k3o" checked> Show orbit</label>
+        <label class="ctrl">Tessellation depth <input type="range" id="r3" min="8" max="120" value="40"></label>
+      </div>
+    </div>
+
+    <figure>
+      <canvas id="c3" role="img" aria-label="Upper half plane tessellation and orbit"></canvas>
+    </figure>
+
+    <div class="split-even">
+      <div class="readout">
+        <div id="o3"></div>
+        <div class="note" id="m3">Click in $\mathbb{H}$ to place $z_0$, or press “Reduce into $\mathcal{F}$” to watch the reduction algorithm.</div>
+      </div>
+      <figure>
+        <canvas id="c3l" role="img" aria-label="Two bases of the same lattice"></canvas>
+        <figcaption>Figure 3. Left: $\Lambda(z_0)$ with basis $(1, z_0)$ in blue and $(cz_0+d, az_0+b)$ in gold. Right: rescaled lattice $\Lambda(\gamma z_0)$.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section class="fig-sec" id="sec4">
+    <div class="sec-head">
+      <h2>4. Modular forms</h2>
+      <span class="sec-ref">§11.1 – §11.2</span>
+    </div>
+    <p>A modular form of weight $w$ transforms as $f(\gamma\tau) = (c\tau + d)^w f(\tau)$. Because $w > 0$, values scale across tiles rather than remaining strictly periodic. Notice the forced zeros at elliptic points: $E_4$ and $g_2$ vanish at $\rho$, whereas $E_6$ and $g_3$ vanish at $i$ (Example 11.4).</p>
+
+    <div class="deck">
+      <div class="deck-row" id="bar4">
+        <span class="ctrl">Form:</span>
+        <button type="button" data-f="E4">$E_4$ (wt 4)</button>
+        <button type="button" data-f="E6">$E_6$ (wt 6)</button>
+        <button type="button" data-f="g2">$g_2$ (wt 4)</button>
+        <button type="button" data-f="g3">$g_3$ (wt 6)</button>
+        <button type="button" data-f="D">$\Delta$ (wt 12)</button>
+        <label class="ctrl" style="margin-left:auto">Test $\gamma$
+          <select id="s4">
+            <option value="0,-1,1,0">S</option>
+            <option value="1,1,0,1">T</option>
+            <option value="0,-1,1,1">ST</option>
+            <option value="1,-1,1,0">TS</option>
+            <option value="1,0,2,1">(1 0; 2 1)</option>
+            <option value="2,1,1,1">(2 1; 1 1)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <figure>
+      <canvas id="c4" role="img" aria-label="Phase portrait of a modular form on the upper half plane"></canvas>
+      <figcaption>Figure 4. Phase and $\log_2|f(\tau)|$ bands on $\mathbb{H}$. Click anywhere to test the modular transformation law at $z$.</figcaption>
+    </figure>
+    <div class="readout" id="o4" style="margin-top:14px"></div>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section class="fig-sec" id="sec5">
+    <div class="sec-head">
+      <h2>5. The $j$-invariant</h2>
+      <span class="sec-ref">§9.4, Theorem 11.3</span>
+    </div>
+    <p>Taking the ratio $j(\tau) = 1728\,g_2(\tau)^3/\Delta(\tau) = q^{-1} + 744 + 196884q + \cdots$ cancels the weight-12 automorphy factor, yielding an $\mathrm{SL}_2(\mathbb{Z})$-invariant bijection $j : \mathrm{SL}_2(\mathbb{Z})\backslash\mathbb{H} \xrightarrow{\sim} \mathbb{C}$. Real elliptic curves have $j \in \mathbb{R}$, placing $\tau$ along the boundary of $\mathcal{F}$.</p>
+
+    <div class="deck">
+      <div class="deck-row">
+        <span class="ctrl">Real curve $y^2 = x^3 + Ax + B$:</span>
+        <label class="ctrl">$A$ <b id="v5A"></b> <input type="range" id="s5A" min="-50" max="50" value="-10"></label>
+        <label class="ctrl">$B$ <b id="v5B"></b> <input type="range" id="s5B" min="-50" max="50" value="5"></label>
+        <button type="button" id="b5i">$\tau = i$ ($j = 1728$)</button>
+        <button type="button" id="b5r">$\tau = \rho$ ($j = 0$)</button>
+      </div>
+    </div>
+
+    <figure>
+      <canvas id="c5" role="img" aria-label="Upper half plane coloured by the j-invariant"></canvas>
+    </figure>
+
+    <div class="split">
+      <div class="readout" id="o5"></div>
+      <figure>
+        <canvas id="c5w" role="img" aria-label="The j-plane"></canvas>
+        <figcaption>Figure 5. Left: $\mathbb{H}$ coloured by $j(\tau)$ with the real locus highlighted on $\partial\mathcal{F}$. Right: the $j$-plane ($\mathbb{C}$).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6 ==================== -->
+  <section class="fig-sec" id="sec6">
+    <div class="sec-head">
+      <h2>6. Point counts and the modularity theorem</h2>
+      <span class="sec-ref">§9.3, §11.4</span>
+    </div>
+    <p>For an elliptic curve $E/\mathbb{Q}$ and a prime $p$ of good reduction, the Frobenius trace $a_p = p + 1 - \#E(\mathbb{F}_p)$ satisfies Hasse's bound $|a_p| \le 2\sqrt{p}$. By the modularity theorem, the sequence $a_p$ matches the $q^p$-coefficients of a weight-2 cusp form $f = \sum_{n \ge 1} a_n q^n$ on $\Gamma_0(N)$.</p>
+
+    <div class="deck">
+      <div class="deck-row">
+        <label class="ctrl">Curve <select id="s6"></select></label>
+      </div>
+    </div>
+
+    <figure>
+      <canvas id="c6" role="img" aria-label="Plot of a_p against p with the Hasse bound"></canvas>
+      <figcaption>Figure 6. Traces $a_p$ for primes $5 \le p \le 400$ bounded by $\pm 2\sqrt{p}$. Blue points confirm $a_p = c_p(f)$.</figcaption>
+    </figure>
+    <div class="readout" id="o6" style="margin-top:14px"></div>
+  </section>
+
+  <footer class="colophon">
+    Computed client-side in double precision: $q$-series truncated at 14 terms ($\operatorname{Im}\tau \ge \tfrac{1}{2}$), lattice sums over $|m|,|n| \le 100$, and direct point enumeration over $\mathbb{F}_p$ and $\mathbb{F}_{p^2}$. In Figure 6, $y^2 + y = x^3 - x^2$ (conductor 11) is transformed to the short Weierstrass model $y^2 = x^3 - 432x + 8208$ ($u = 3$), excluding primes $2, 3, 11$.
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
