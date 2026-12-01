@@ -1,20 +1,33 @@
 :root {
-    --bg: #f8f6f0;
-    --surface: #fffdf8;
-    --surface-alt: #f1ede2;
-    --ink: #1a1917;
-    --muted: #635f56;
-    --rule: #dcd7c9;
-    --tile-a: #f3efe4;
-    --tile-b: #e6e0d1;
-    --tile-id: #d8e1f0;
-    --blue: #1e4287;
-    --gold: #a66b08;
-    --teal: #1d635d;
-    --red: #a83226;
-    --shadow: 0 1px 3px rgba(26, 25, 23, 0.05);
-    color-scheme: light;
-  }
+  /* Backgrounds */
+  --bg: #f2f6fb;
+  --surface: #fbfdff;
+  --surface-alt: #e8eff7;
+
+  /* Typography */
+  --ink: #1c2c42;
+  --muted: #617187;
+
+  /* Borders and structure */
+  --rule: #cbd7e5;
+
+  /* Mathematical diagrams */
+  --tile-a: #eaf1f9;
+  --tile-b: #dce7f3;
+  --tile-id: #cbdcf0;
+
+  /* Accent colours */
+  --blue: #315f91;
+  --gold: #98743a;
+  --teal: #397b78;
+  --red: #a64e50;
+
+  /* Subtle shadows */
+  --shadow: 0 1px 2px rgba(29, 48, 73, 0.045);
+
+  color-scheme: light;
+}
+
 
   @media (prefers-color-scheme: dark) {
     :root {
@@ -421,3 +434,108 @@
   .readout .katex, .note .katex { font-size: 1em; }
   .deck .katex { font-size: 1.02em; }
   nav.toc .katex { font-size: 1em; }
+
+
+/* Academic, mathematical-notes aesthetic */
+
+body {
+  font-family: "ET Book", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.005em;
+}
+
+header.masthead {
+  padding-top: 54px;
+  padding-bottom: 30px;
+}
+
+h1 {
+  color: #172b45;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  color: #243d5b;
+  letter-spacing: -0.01em;
+}
+
+.kicker {
+  color: #526e8d;
+  letter-spacing: 0.12em;
+}
+
+/* Navigation: restrained academic blue */
+nav.toc {
+  background: rgba(242, 246, 251, 0.96);
+  border-bottom: 1px solid var(--rule);
+}
+
+.tab-button {
+  border-radius: 2px 2px 0 0;
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+.tab-button.active {
+  background: transparent;
+  color: #244f7b;
+  border-bottom: 2px solid #315f91;
+}
+
+/* Figures */
+canvas {
+  border-radius: 2px;
+  border-color: #cbd7e5;
+  box-shadow: none;
+}
+
+/* Control panels */
+.deck,
+.readout {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.deck {
+  background: #fafdff;
+}
+
+.readout {
+  background: #fafdff;
+}
+
+/* More understated controls */
+button,
+select,
+input[type="number"] {
+  border-radius: 2px;
+}
+
+button.primary {
+  background: #edf3fa;
+  border-color: #b7c9dd;
+  color: #315f91;
+}
+
+button.primary:hover {
+  background: #e1ebf6;
+}
+
+/* Mathematical readouts */
+table.v td:first-child {
+  color: #64758a;
+}
+
+table.v th {
+  color: #526982;
+}
+
+/* Section dividers */
+.sec-head {
+  border-bottom-color: #bdccdc;
+}
+
+/* Footer */
+footer.colophon {
+  border-top-color: #bdccdc;
+}
+
