@@ -660,7 +660,7 @@ function out2() {
     row("g₃ = (8π⁶/27)E₆", fc(g3)),
     row("Δ = g₂³ − 27g₃²", fc(DEL(t))),
     row("j(τ)", fc(J(t)))
-  ]) + `<div class="note">Curve equation agrees to ~${digits} digits; truncated lattice sums match the $q$-series to ~4 digits.</div>`;
+  ]);
 }
 
 function upd2() {
