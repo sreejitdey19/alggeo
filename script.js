@@ -1191,6 +1191,53 @@ $("v5A").textContent = "\u22121";
 $("v5B").textContent = "0.5";
 repaint();
 
+/* ---------- Topic tabs ---------- */
+const tabButtons = [...document.querySelectorAll(".tab-button")];
+const tabSections = [...document.querySelectorAll("section[role='tabpanel']")];
+
+function redrawVisibleTab(id) {
+  // Repaint canvases after their panel becomes visible, so their layout is correct.
+  switch (id) {
+    case "sec1": draw1(); break;
+    case "sec2": upd2(); break;
+    case "sec3": draw3(); drawL(); break;
+    case "sec4": paint4(); draw4(); break;
+    case "sec5": paint5(); draw5(); break;
+    case "sec6": draw6(); break;
+  }
+}
+
+function activateTab(id, moveFocus = false) {
+  tabButtons.forEach(button => {
+    const selected = button.dataset.tab === id;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    if (selected && moveFocus) button.focus();
+  });
+  tabSections.forEach(section => { section.hidden = section.id !== id; });
+  history.replaceState(null, "", `#${id}`);
+  redrawVisibleTab(id);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+tabButtons.forEach((button, index) => {
+  button.addEventListener("click", () => activateTab(button.dataset.tab));
+  button.addEventListener("keydown", event => {
+    let next = index;
+    if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabButtons.length - 1;
+    else return;
+    event.preventDefault();
+    activateTab(tabButtons[next].dataset.tab, true);
+  });
+});
+
+const initialTab = /^#sec[1-6]$/.test(location.hash) ? location.hash.slice(1) : "sec1";
+activateTab(initialTab);
+
 if (window.matchMedia) {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elliptic Curves & Modular Forms - A Visualisation</title>
+<title>Elliptic Curves & Modular Forms — Interactive Figures</title>
 <link rel="stylesheet" href="style.css">
 
 <!-- ===== Math rendering (KaTeX) =====
@@ -101,26 +101,26 @@
 <body>
 
 <header class="masthead">
-  <div class="kicker">An Interactive Visualisation &middot; Based on Part III of my notes (§9–§11)</div>
+  <div class="kicker">Interactive Companion &middot; Part III (§9–§11)</div>
   <h1>Elliptic curves and modular forms</h1>
-  <p class="lead"> Here, we will show some nice visualisation on the geometric group laws in elliptic curves, the complex tori as explained in the notes, modular symmetries of the upper half plane, and point counts over finite fields.</p>
-  <p class="intro-note"> Note that throughout, $\rho = e^{2\pi i/3}$ and $\mathcal{F} = \{|\operatorname{Re}\tau| \le \tfrac{1}{2},\, |\tau| \ge 1\}$ denotes the standard fundamental domain for $\mathrm{SL}_2(\mathbb{Z})$ acting on $\mathbb{H}$.</p>
+  <p class="lead">Geometric group laws, complex tori, modular symmetries, and point counts over finite fields.</p>
+  <p class="intro-note">Every figure below runs live in your browser. Drag points directly on the canvases, enter exact coordinates, or adjust parameters to see how algebraic invariants ($j$, $\Delta$, $a_p$) respond. Throughout, $\rho = e^{2\pi i/3}$ and $\mathcal{F} = \{|\operatorname{Re}\tau| \le \tfrac{1}{2},\, |\tau| \ge 1\}$ denotes the standard fundamental domain for $\mathrm{SL}_2(\mathbb{Z})$ acting on $\mathbb{H}$.</p>
 </header>
 
-<nav class="toc" aria-label="Figures">
-  <ul>
-    <li><a href="#sec1">1. Group Law</a></li>
-    <li><a href="#sec2">2. Lattice &amp; $\wp(z)$</a></li>
-    <li><a href="#sec3">3. $\mathrm{SL}_2(\mathbb{Z})$ Action</a></li>
-    <li><a href="#sec4">4. Modular Forms</a></li>
-    <li><a href="#sec5">5. The $j$-Invariant</a></li>
-    <li><a href="#sec6">6. Modularity &amp; $a_p$</a></li>
-  </ul>
+<nav class="toc tab-nav" aria-label="Interactive topics">
+  <div class="tab-list" role="tablist" aria-label="Mathematics topics">
+    <button class="tab-button active" id="tab-sec1" type="button" role="tab" aria-selected="true" aria-controls="sec1" data-tab="sec1">Group Law</button>
+    <button class="tab-button" id="tab-sec2" type="button" role="tab" aria-selected="false" aria-controls="sec2" data-tab="sec2" tabindex="-1">Lattice &amp; Weierstrass</button>
+    <button class="tab-button" id="tab-sec3" type="button" role="tab" aria-selected="false" aria-controls="sec3" data-tab="sec3" tabindex="-1">SL(2,ℤ) Action</button>
+    <button class="tab-button" id="tab-sec4" type="button" role="tab" aria-selected="false" aria-controls="sec4" data-tab="sec4" tabindex="-1">Modular Forms</button>
+    <button class="tab-button" id="tab-sec5" type="button" role="tab" aria-selected="false" aria-controls="sec5" data-tab="sec5" tabindex="-1">j-Invariant</button>
+    <button class="tab-button" id="tab-sec6" type="button" role="tab" aria-selected="false" aria-controls="sec6" data-tab="sec6" tabindex="-1">Modularity &amp; aₚ</button>
+  </div>
 </nav>
 
 <main>
   <!-- ==================== SECTION 1 ==================== -->
-  <section class="fig-sec" id="sec1">
+  <section class="fig-sec" id="sec1" role="tabpanel" aria-labelledby="tab-sec1">
     <div class="sec-head">
       <h2>1. The group law on a real curve</h2>
       <span class="sec-ref">§9.1 – §9.4</span>
@@ -169,7 +169,7 @@
   </section>
 
   <!-- ==================== SECTION 2 ==================== -->
-  <section class="fig-sec" id="sec2">
+  <section class="fig-sec" id="sec2" role="tabpanel" aria-labelledby="tab-sec2" hidden>
     <div class="sec-head">
       <h2>2. From a lattice to a curve</h2>
       <span class="sec-ref">§10, Theorem 10.2</span>
@@ -203,7 +203,7 @@
   </section>
 
   <!-- ==================== SECTION 3 ==================== -->
-  <section class="fig-sec" id="sec3">
+  <section class="fig-sec" id="sec3" role="tabpanel" aria-labelledby="tab-sec3" hidden>
     <div class="sec-head">
       <h2>3. Changing the lattice basis</h2>
       <span class="sec-ref">§10.1, Example 10.3</span>
@@ -243,7 +243,7 @@
   </section>
 
   <!-- ==================== SECTION 4 ==================== -->
-  <section class="fig-sec" id="sec4">
+  <section class="fig-sec" id="sec4" role="tabpanel" aria-labelledby="tab-sec4" hidden>
     <div class="sec-head">
       <h2>4. Modular forms</h2>
       <span class="sec-ref">§11.1 – §11.2</span>
@@ -279,7 +279,7 @@
   </section>
 
   <!-- ==================== SECTION 5 ==================== -->
-  <section class="fig-sec" id="sec5">
+  <section class="fig-sec" id="sec5" role="tabpanel" aria-labelledby="tab-sec5" hidden>
     <div class="sec-head">
       <h2>5. The $j$-invariant</h2>
       <span class="sec-ref">§9.4, Theorem 11.3</span>
@@ -310,7 +310,7 @@
   </section>
 
   <!-- ==================== SECTION 6 ==================== -->
-  <section class="fig-sec" id="sec6">
+  <section class="fig-sec" id="sec6" role="tabpanel" aria-labelledby="tab-sec6" hidden>
     <div class="sec-head">
       <h2>6. Point counts and the modularity theorem</h2>
       <span class="sec-ref">§9.3, §11.4</span>
