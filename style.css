@@ -1,412 +1,484 @@
+/* ------------------------------------------------------------------
+   Plain, paper-like technical page. Same class names as before, so
+   the HTML and any canvas code that reads these variables keeps working.
+   ------------------------------------------------------------------ */
+
 :root {
-    --bg: #f8f6f0;
-    --surface: #fffdf8;
-    --surface-alt: #f1ede2;
-    --ink: #1a1917;
-    --muted: #635f56;
-    --rule: #dcd7c9;
-    --tile-a: #f3efe4;
-    --tile-b: #e6e0d1;
-    --tile-id: #d8e1f0;
-    --blue: #1e4287;
-    --gold: #a66b08;
-    --teal: #1d635d;
-    --red: #a83226;
-    --shadow: 0 1px 3px rgba(26, 25, 23, 0.05);
-    color-scheme: light;
+  --bg: #fcfcfa;
+  --surface: #ffffff;
+  --surface-alt: #f3f3ef;
+  --ink: #1c1c1c;
+  --muted: #666660;
+  --rule: #d9d9d2;
+  --tile-a: #f6f6f1;
+  --tile-b: #e9e9e1;
+  --tile-id: #dfe6f2;
+  --blue: #254a8f;
+  --gold: #9a6a12;
+  --teal: #226b63;
+  --red: #a63a2b;
+  --shadow: none;
+
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161616;
+    --surface: #1c1c1c;
+    --surface-alt: #252525;
+    --ink: #e6e4df;
+    --muted: #96948d;
+    --rule: #34342f;
+    --tile-a: #1f1f1f;
+    --tile-b: #292929;
+    --tile-id: #26304a;
+    --blue: #86a6e8;
+    --gold: #d9a94a;
+    --teal: #6fb9b0;
+    --red: #e58a7a;
+    color-scheme: dark;
   }
+}
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141416;
-      --surface: #1b1b1f;
-      --surface-alt: #242429;
-      --ink: #e8e5de;
-      --muted: #9c988e;
-      --rule: #323238;
-      --tile-a: #1e1e23;
-      --tile-b: #28282f;
-      --tile-id: #27324d;
-      --blue: #8aa8e6;
-      --gold: #dfa844;
-      --teal: #6db8b0;
-      --red: #e68678;
-      --shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      color-scheme: dark;
-    }
-  }
+* { box-sizing: border-box; }
 
-  * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
-  html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.65 var(--serif);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
 
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 17px/1.62 "ET Book", "Palatino Linotype", Palatino, Georgia, serif;
-    -webkit-font-smoothing: antialiased;
-  }
+::selection { background: color-mix(in srgb, var(--blue) 25%, transparent); }
 
-  header.masthead {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 48px 24px 24px;
-    border-bottom: 1px solid var(--rule);
-  }
+/* ---------- Masthead ---------- */
 
-  .kicker {
-    font: 600 12px/1 system-ui, -apple-system, sans-serif;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
+header.masthead {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 56px 24px 28px;
+}
 
-  h1 {
-    font-weight: normal;
-    font-size: clamp(28px, 4vw, 38px);
-    line-height: 1.18;
-    margin: 0 0 10px;
-    letter-spacing: -0.01em;
-  }
+.kicker {
+  font: 500 13px/1 var(--sans);
+  color: var(--muted);
+  margin-bottom: 14px;
+}
 
-  .lead {
-    color: var(--muted);
-    font-size: 18px;
-    max-width: 68ch;
-    margin: 0 0 16px;
-  }
+h1 {
+  font-weight: 600;
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.2;
+  margin: 0 0 14px;
+  letter-spacing: -0.005em;
+}
 
-  .intro-note {
-    font-size: 15.5px;
-    color: var(--muted);
-    max-width: 74ch;
-    margin: 0;
-  }
+.lead {
+  color: var(--ink);
+  font-size: 19px;
+  max-width: 62ch;
+  margin: 0 0 14px;
+}
 
-  nav.toc {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule);
-  }
+.intro-note {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 66ch;
+  margin: 0;
+}
 
-  nav.toc ul {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 10px 24px;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
-    font: 13px/1.4 system-ui, -apple-system, sans-serif;
-  }
+/* ---------- Table of contents ---------- */
 
-  nav.toc a {
-    color: var(--muted);
-    text-decoration: none;
-    padding: 2px 0;
-    border-bottom: 1px solid transparent;
-    transition: color 0.15s, border-color 0.15s;
-  }
+nav.toc {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
 
-  nav.toc a:hover {
-    color: var(--ink);
-    border-bottom-color: var(--ink);
-  }
+nav.toc ul {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 9px 24px;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font: 14px/1.4 var(--sans);
+}
 
-  main {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 12px 24px 96px;
-  }
+nav.toc a {
+  color: var(--muted);
+  text-decoration: none;
+}
 
-  section.fig-sec {
-    padding-top: 52px;
-  }
+nav.toc a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-  .sec-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 8px;
-    border-bottom: 1px solid var(--rule);
-    padding-bottom: 6px;
-    margin-bottom: 14px;
-  }
+/* ---------- Layout ---------- */
 
-  h2 {
-    font-size: 22px;
-    font-weight: normal;
-    margin: 0;
-  }
+main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 24px 96px;
+}
 
-  .sec-ref {
-    font: italic 14.5px Georgia, serif;
-    color: var(--muted);
-  }
+section.fig-sec {
+  padding-top: 56px;
+}
 
-  p {
-    margin: 0 0 1em;
-    max-width: 74ch;
-  }
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
 
-  /* Control Deck */
-  .deck {
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    padding: 12px 14px;
-    margin: 16px 0;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font: 13px/1.4 system-ui, -apple-system, sans-serif;
-  }
+h2 {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+}
 
-  .deck-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-    align-items: center;
-  }
+.sec-ref {
+  font: 14px var(--sans);
+  color: var(--muted);
+}
 
-  .deck-row + .deck-row {
-    padding-top: 10px;
-    border-top: 1px solid var(--rule);
-  }
+p {
+  margin: 0 0 1em;
+  max-width: 68ch;
+  hyphens: auto;
+}
 
-  .ctrl {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--muted);
-  }
+a {
+  color: var(--blue);
+  text-underline-offset: 2px;
+}
 
-  .ctrl b {
-    color: var(--ink);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    min-width: 2.8em;
-    display: inline-block;
-  }
+/* ---------- Controls ---------- */
 
-  .pt-box {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface-alt);
-    padding: 4px 8px;
-    border-radius: 3px;
-    border: 1px solid var(--rule);
-  }
+.deck {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 10px 12px;
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 14px/1.4 var(--sans);
+}
 
-  .pt-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    display: inline-block;
-  }
+.deck-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+}
 
-  input[type="number"] {
-    width: 72px;
-    padding: 3px 6px;
-    font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-  }
+.deck-row + .deck-row {
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
 
-  input[type="number"]:focus,
-  select:focus,
-  button:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 1px;
-  }
+.ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
 
-  input[type="range"] {
-    width: 110px;
-    accent-color: var(--blue);
-    cursor: pointer;
-  }
+.ctrl b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.8em;
+  display: inline-block;
+}
 
-  button, select {
-    font: 500 13px/1.3 system-ui, -apple-system, sans-serif;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-    padding: 5px 10px;
-    cursor: pointer;
-    transition: background 0.12s, border-color 0.12s;
-  }
+.pt-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--rule);
+}
 
-  button:hover, select:hover {
-    background: var(--surface-alt);
-    border-color: var(--muted);
-  }
+.pt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
 
-  button.on {
-    background: var(--ink);
-    color: var(--bg);
-    border-color: var(--ink);
-  }
+input[type="number"] {
+  width: 72px;
+  padding: 3px 6px;
+  font: 13px var(--mono);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
 
-  button.primary {
-    border-color: var(--blue);
-    color: var(--blue);
-    font-weight: 600;
-  }
+input[type="number"]:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
 
-  button.primary:hover {
-    background: color-mix(in srgb, var(--blue) 10%, var(--surface));
-  }
+input[type="range"] {
+  width: 110px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
 
-  .seg {
-    display: inline-flex;
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-    overflow: hidden;
-  }
+button, select {
+  font: 14px/1.3 var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
 
-  .seg button {
-    border: 0;
-    border-radius: 0;
-    padding: 3px 7px;
-    font-size: 12px;
-  }
+button:hover, select:hover {
+  background: var(--surface-alt);
+  border-color: var(--muted);
+}
 
-  .seg button + button {
-    border-left: 1px solid var(--rule);
-  }
+button.on {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
 
-  /* Figures & Readouts */
-  figure {
-    margin: 0;
-  }
+button.primary {
+  border-color: var(--blue);
+  color: var(--blue);
+}
 
-  canvas {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    touch-action: none;
-    cursor: crosshair;
-  }
+button.primary:hover {
+  background: color-mix(in srgb, var(--blue) 8%, var(--bg));
+}
 
-  figcaption {
-    font: italic 14px/1.45 Georgia, serif;
-    color: var(--muted);
-    margin-top: 7px;
-  }
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
 
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
-    margin-top: 14px;
-  }
+.seg button {
+  border: 0;
+  border-radius: 0;
+  padding: 3px 8px;
+  font-size: 13px;
+}
 
-  .split-even {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    align-items: start;
-    margin-top: 14px;
-  }
+.seg button + button {
+  border-left: 1px solid var(--rule);
+}
 
-  @media (max-width: 780px) {
-    .split, .split-even {
-      grid-template-columns: 1fr;
-    }
-  }
+/* ---------- Figures & readouts ---------- */
 
-  .readout {
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
-    padding: 12px 14px;
-    box-shadow: var(--shadow);
-  }
+figure { margin: 0; }
 
-  table.v {
-    width: 100%;
-    border-collapse: collapse;
-    font: 13.5px/1.55 system-ui, -apple-system, sans-serif;
-    font-variant-numeric: tabular-nums;
-  }
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--surface);
+  touch-action: none;
+  cursor: crosshair;
+}
 
-  table.v td {
-    padding: 3px 8px 3px 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
-    vertical-align: baseline;
-  }
+figcaption {
+  font: 14.5px/1.5 var(--serif);
+  color: var(--muted);
+  margin-top: 8px;
+  max-width: 68ch;
+}
 
-  table.v tr:last-child td {
-    border-bottom: 0;
-  }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 14px;
+}
 
-  table.v td:first-child {
-    color: var(--muted);
-    white-space: nowrap;
-    width: 38%;
-  }
+.split-even {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 14px;
+}
 
-  table.v td:last-child {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12.5px;
-  }
+@media (max-width: 780px) {
+  .split, .split-even { grid-template-columns: 1fr; }
+}
 
-  table.v th {
-    font-weight: 600;
-    text-align: right;
-    padding: 4px 10px 6px 0;
-    border-bottom: 1px solid var(--rule);
-    color: var(--muted);
-    font-size: 12.5px;
-  }
+.readout {
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 10px 2px 12px;
+}
 
-  table.v td.r {
-    text-align: right;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12.5px;
-    padding-right: 10px;
-  }
+table.v {
+  width: 100%;
+  border-collapse: collapse;
+  font: 14px/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
 
-  .note {
-    font: 13.5px/1.5 system-ui, -apple-system, sans-serif;
-    color: var(--muted);
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--rule);
-  }
+table.v td {
+  padding: 3px 8px 3px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+  vertical-align: baseline;
+}
 
-  .note:first-child {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
+table.v tr:last-child td { border-bottom: 0; }
 
-  footer.colophon {
-    margin-top: 72px;
-    padding-top: 16px;
-    border-top: 1px solid var(--rule);
-    font-size: 14px;
-    color: var(--muted);
-  }
+table.v td:first-child {
+  color: var(--muted);
+  white-space: nowrap;
+  width: 38%;
+}
 
-  /* KaTeX tuning: keep math the same size as body text, never overflow */
-  .katex { font-size: 1.06em; }
-  .readout .katex, .note .katex { font-size: 1em; }
-  .deck .katex { font-size: 1.02em; }
-  nav.toc .katex { font-size: 1em; }
+table.v td:last-child {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+table.v th {
+  font-weight: 600;
+  text-align: right;
+  padding: 4px 10px 6px 0;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+table.v td.r {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 13px;
+  padding-right: 10px;
+}
+
+.note {
+  font: 14px/1.5 var(--sans);
+  color: var(--muted);
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.note:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+footer.colophon {
+  margin-top: 72px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font: 14px/1.5 var(--sans);
+  color: var(--muted);
+}
+
+/* ---------- Math (KaTeX) ----------
+   KaTeX's default is 1.21em, which looks oversized next to a text serif.
+   1.08em lines the x-height up with the body face.                      */
+
+.katex {
+  font-size: 1.08em;
+  line-height: 1.2;
+  text-indent: 0;
+  color: inherit;
+  text-rendering: auto;
+}
+
+/* Inline math: stop tall fractions/sums from stretching the line box */
+p .katex,
+li .katex,
+figcaption .katex {
+  padding: 0 0.1em;
+}
+
+/* Display equations: centered, roomy, scrollable instead of overflowing */
+.katex-display {
+  margin: 1.2em 0;
+  padding: 0.25em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.katex-display > .katex {
+  font-size: 1.14em;
+  white-space: nowrap;
+}
+
+/* Equation numbers (\tag) stay muted and in the body face */
+.katex .tag {
+  color: var(--muted);
+  font-family: var(--serif);
+}
+
+/* Smaller contexts: match surrounding UI text rather than the page serif */
+.readout .katex,
+.note .katex,
+.deck .katex,
+nav.toc .katex,
+table.v .katex {
+  font-size: 1em;
+}
+
+.deck .katex,
+.ctrl .katex {
+  vertical-align: baseline;
+}
+
+/* Errors from bad TeX are visible but not shouting */
+.katex-error {
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .katex-display > .katex { font-size: 1.04em; }
+}
