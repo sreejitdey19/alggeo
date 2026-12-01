@@ -553,7 +553,9 @@ drag(g1, (px, py, type) => {
 /* =====================================================================
    Figure 2: Lattice, Weierstrass p, and Torus
    ===================================================================== */
-const g2c = cx("c2", 900, 440), gT = cx("c2t", 420, 320), F2 = { t: [0, 1], z: [0.3, 0.35] }, S2 = 175;
+const g2c = cx("c2", 900, 440), gT = cx("c2t", 420, 320),
+F2 = { t: [0, 1], z: [0.3, 0.35], A: -1, B: 0, scale: [1, 0], curveMode: true },
+S2 = 175;
 let off2 = null;
 const X2 = x => 450 + x * S2, Y2 = y => 220 - y * S2;
 
@@ -639,38 +641,141 @@ function drawT() {
   lab(g, "ℂ/Λ", 12, 24, V("muted"), 16);
 }
 
+function latticeScaleForCurve(A, B, tau) {
+  const target2 = [-4 * A, 0], target3 = [-4 * B, 0];
+  const base2 = G2(tau), base3 = G3(tau);
+
+  const roots = (z, n) => {
+    const r = Math.pow(cabs(z), 1 / n);
+    const a = Math.atan2(z[1], z[0]);
+    return Array.from({ length: n }, (_, k) => [
+      r * Math.cos((a + 2 * PI * k) / n),
+      r * Math.sin((a + 2 * PI * k) / n)
+    ]);
+  };
+
+  let candidates;
+  if (Math.abs(A) > 1e-12)
+    candidates = roots(cd(base2, target2), 4);
+  else if (Math.abs(B) > 1e-12)
+    candidates = roots(cd(base3, target3), 6);
+  else return null;
+
+  return candidates.sort((u, v) => {
+    const err = w =>
+      cabs(cs(cd(base3, cpow(w, 6)), target3)) /
+      (1 + cabs(target3));
+    return err(u) - err(v);
+  })[0];
+}
+
+function setCurve2(A, B) {
+  const D = 4 * A ** 3 + 27 * B * B;
+
+  if (!Number.isFinite(A) || !Number.isFinite(B) || Math.abs(D) < 1e-10) {
+    $("status2").textContent =
+      "Singular curve: 4A³ + 27B² = 0. Choose nonsingular A, B.";
+    return;
+  }
+
+  const tau = tauOfCurve(A, B);
+  if (!tau) {
+    $("status2").textContent =
+      "Could not determine a period ratio for these coefficients.";
+    return;
+  }
+
+  const scale = latticeScaleForCurve(A, B, tau);
+  if (!scale || !Number.isFinite(scale[0]) || !Number.isFinite(scale[1])) {
+    $("status2").textContent = "Could not determine a finite lattice scale.";
+    return;
+  }
+
+  F2.A = A;
+  F2.B = B;
+  F2.t = tau;
+  F2.scale = scale;
+  F2.curveMode = true;
+
+  $("s2a").value = Math.max(-100, Math.min(100, Math.round(tau[0] * 100)));
+  $("s2b").value = Math.max(50, Math.min(250, Math.round(tau[1] * 100)));
+
+  $("v2a").textContent = fn(tau[0], 3);
+  $("v2b").textContent = fn(tau[1], 3);
+
+  $("status2").textContent =
+    `E: y² = x³ ${A < 0 ? "−" : "+"} ${fn(Math.abs(A), 4)}x ${B < 0 ? "−" : "+"} ${fn(Math.abs(B), 4)} · lattice computed`;
+
+  paint2();
+  draw2();
+  drawT();
+  out2();
+}
+
+
 function out2() {
-  const t = F2.t, r = wp(F2.z, t, true), p = r.p, dp = r.dp;
-  const g2 = G2(t), g3 = G3(t), l2 = ck(60, latsum(4, t, 100)), l3 = ck(140, latsum(6, t, 100));
-  const lhs = cm(dp, dp), rhs = cs(cs(ck(4, cpow(p, 3)), cm(g2, p)), g3);
-  const t0 = F2.z[1] / t[1], s0 = F2.z[0] - t0 * t[0], tt = t0 - Math.floor(t0), ss = s0 - Math.floor(s0);
-  const digits = Math.max(0, Math.round(-Math.log10(cabs(cs(lhs, rhs)) / cabs(lhs) + 1e-16)));
+  const t = F2.t;
+  const r = wp(F2.z, t, true);
+  const w = F2.scale;
+  const p = cd(r.p, cpow(w, 2));
+  const dp = cd(r.dp, cpow(w, 3));
+
+  const g2 = cd(G2(t), cpow(w, 4));
+  const g3 = cd(G3(t), cpow(w, 6));
+
+  const l2 = cd(ck(60, latsum(4, t, 100)), cpow(w, 4));
+  const l3 = cd(ck(140, latsum(6, t, 100)), cpow(w, 6));
+
+  const lhs = cm(dp, dp);
+  const rhs = cs(cs(ck(4, cpow(p, 3)), cm(g2, p)), g3);
+
+  const t0 = F2.z[1] / t[1];
+  const s0 = F2.z[0] - t0 * t[0];
+  const tt = t0 - Math.floor(t0);
+  const ss = s0 - Math.floor(s0);
 
   $("o2").innerHTML = tbl([
+    row("Curve", `y² = x³ ${F2.A < 0 ? "−" : "+"} ${fn(Math.abs(F2.A), 5)}x ${F2.B < 0 ? "−" : "+"} ${fn(Math.abs(F2.B), 5)}`),
     row("τ", fc(t, 5)),
-    row("z", fc(F2.z, 5)),
+    row("ω₁ (scale)", fc(w, 5)),
+    row("ω₂ = ω₁τ", fc(cm(w, t), 5)),
+    row("Λ", "ω₁ℤ + ω₂ℤ"),
+    row("ζ = z/ω₁", fc(F2.z, 5)),
     row("z mod Λ", `(${fn(ss, 4)}, ${fn(tt, 4)})`),
     row("℘(z)", fc(p)),
     row("℘′(z)", fc(dp)),
     row("℘′(z)²", fc(lhs)),
     row("4℘³ − g₂℘ − g₃", fc(rhs)),
-    row("g₂ (lattice sum)", fc(l2)),
-    row("g₂ = (4π⁴/3)E₄", fc(g2)),
-    row("g₃ (lattice sum)", fc(l3)),
-    row("g₃ = (8π⁶/27)E₆", fc(g3)),
-    row("Δ = g₂³ − 27g₃²", fc(DEL(t))),
+    row("g₂ target = −4A", fc([-4 * F2.A, 0])),
+    row("g₂ lattice sum", fc(l2)),
+    row("g₃ target = −4B", fc([-4 * F2.B, 0])),
+    row("g₃ lattice sum", fc(l3)),
+    row("Δ = g₂³ − 27g₃²", fc(cs(cpow(g2, 3), ck(27, cm(g3, g3))))),
     row("j(τ)", fc(J(t)))
   ]);
 }
 
+
 function upd2() {
   F2.t = [+$("s2a").value / 100, +$("s2b").value / 100];
+  F2.scale = [1, 0];
+  F2.curveMode = false;
+
+  $("status2").textContent =
+    "Free lattice mode: choose τ directly; enter A and B and press Compute lattice to return to curve mode.";
+
   $("v2a").textContent = fn(F2.t[0], 3);
   $("v2b").textContent = fn(F2.t[1], 3);
-  paint2(); draw2(); drawT(); out2();
+
+  paint2();
+  draw2();
+  drawT();
+  out2();
 }
 
 ["s2a", "s2b"].forEach(id => $(id).oninput = upd2);
+$("b2Curve").onclick = () =>
+  setCurve2(+$("in2A").value, +$("in2B").value);
 $("bar2").onclick = e => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -1177,7 +1282,7 @@ $("s6").onchange = () => { F6 = +$("s6").value; draw6(); };
 
 /* ---------- Bootstrap ---------- */
 function repaint() {
-  upd2();
+  setCurve2(-1, 0);
   draw1();
   draw3();
   paint4(); draw4();
