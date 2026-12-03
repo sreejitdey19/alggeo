@@ -1238,7 +1238,7 @@ function draw6() {
 });
 
   $("o6").innerHTML = `<div class="note" style="margin-bottom:10px">
-      Modular form $f = ${cv.eta} = ${terms.join("")} \\cdots$ (weight 2). Verified $a_p = c_p(f)$ for <b>${ok}/${data.length}</b> primes $5 \\le p \\le 400$ of good reduction.
+  
     </div>
     <table class="v">
       <tr>
