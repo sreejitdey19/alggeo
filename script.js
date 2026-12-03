@@ -1158,26 +1158,6 @@ function cnt(A, B, p) {
   return c;
 }
 
-function cnt2(A, B, p) {
-  const sq = new Set();
-  for (let x = 1; x < p; x++) sq.add(x * x % p);
-  let r = 2;
-  while (sq.has(r)) r++;
-  const mul_ = (u, v) => [(u[0] * v[0] + r * u[1] * v[1]) % p, (u[0] * v[1] + u[1] * v[0]) % p];
-  const pw = (u, e) => { let q = [1, 0]; while (e) { if (e & 1) q = mul_(q, u); u = mul_(u, u); e >>= 1; } return q; };
-  const a = ((A % p) + p) % p, b = ((B % p) + p) % p, e = (p * p - 1) / 2;
-  let c = 1;
-  for (let x0 = 0; x0 < p; x0++) {
-    for (let x1 = 0; x1 < p; x1++) {
-      const x = [x0, x1], x3 = mul_(mul_(x, x), x);
-      const v = [(x3[0] + a * x0 + b) % p, (x3[1] + a * x1) % p];
-      if (v[0] === 0 && v[1] === 0) c++;
-      else { const w = pw(v, e); if (w[0] === 1 && w[1] === 0) c += 2; }
-    }
-  }
-  return c;
-}
-
 function etaCoef(N, ms) {
   const c = new Array(N + 1).fill(0);
   c[0] = 1;
@@ -1248,18 +1228,14 @@ function draw6() {
   }
 
   const rows = data.slice(0, 9).map(d => {
-    const n2 = cnt2(cv.A, cv.B, d.p);
-    const pred = d.p * d.p + 1 - (d.a * d.a - 2 * d.p);
-    return `<tr>
+  return `<tr>
       <td class="r">${d.p}</td>
       <td class="r">${cnt(cv.A, cv.B, d.p)}</td>
       <td class="r">${mi(String(d.a))}</td>
       <td class="r">${mi(String(d.c))}</td>
       <td class="r">${(2 * Math.sqrt(d.p)).toFixed(2)}</td>
-      <td class="r">${n2}</td>
-      <td class="r">${pred}</td>
     </tr>`;
-  });
+});
 
   $("o6").innerHTML = `<div class="note" style="margin-bottom:10px">
       Modular form $f = ${cv.eta} = ${terms.join("")} \\cdots$ (weight 2). Verified $a_p = c_p(f)$ for <b>${ok}/${data.length}</b> primes $5 \\le p \\le 400$ of good reduction.
@@ -1271,8 +1247,6 @@ function draw6() {
         <th>a<sub>p</sub></th>
         <th>coeff. q<sup>p</sup></th>
         <th>2√p</th>
-        <th>#E(𝔽<sub>p²</sub>)</th>
-        <th>p² + 1 − (a<sub>p</sub>² − 2p)</th>
       </tr>
       ${rows.join("")}
     </table>`;
