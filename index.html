@@ -271,8 +271,20 @@
       <h2>4. Modular forms</h2>
       <span class="sec-ref">§11.1 – §11.2</span>
     </div>
-    <p> We previously saw how the group $\mathrm{SL}_2(\mathbb{Z})$ acts on the upper half plane. Now there are some special functions called modular forms that behave in a nice way under this action. For $ \gamma \in \mathrm{SL}_2(\mathbb{Z})$, a modular form of weight $w$ transforms as $f(\gamma\tau) = (c\tau + d)^w f(\tau)$. Because $w > 0$, values scale across tiles rather than remaining strictly periodic. </p>
-    <p> We plot some popular modular forms, namely the Eisenstein series of weights 4 and 6, along with two related functions $g_2$ and $g_3$. Notice the forced zeros at elliptic points: $E_4$ and $g_2$ vanish at $\rho$, whereas $E_6$ and $g_3$ vanish at $i$ (Example 11.4).</p>
+    <p> We previously saw how the group $\mathrm{SL}_2(\mathbb{Z})$ acts on the upper half plane. Now there are some special functions called modular forms that behave in a nice way under this action. For $ \gamma \in \mathrm{SL}_2(\mathbb{Z})$, a modular form of weight $w$ transforms as $f(\gamma\tau) = (c\tau + d)^w f(\tau)$. Using the test $\gamma$ option, we can check the modular transformation law of the function at a given point -this does not appear directly in the graph but can be read in the table below.</p>
+    <p>  We plot four related modular functions in the visualisation: the Eisenstein series
+  $E_4$ and $E_6$, of weights $4$ and $6$, respectively, and the lattice invariants $g_2$ and $g_3$.
+
+  These functions are connected to the Weierstrass equation of an elliptic curve in the following way:
+  \[
+    y^2=4x^3-g_2(\tau)x-g_3(\tau).
+  \]
+  In particular, with the normalisations used here,
+  \[
+    g_2(\tau)=\frac{4\pi^4}{3}E_4(\tau),
+    \qquad
+    g_3(\tau)=\frac{8\pi^6}{27}E_6(\tau).
+  \]</p>
 
     <div class="deck">
       <div class="deck-row" id="bar4">
